@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: features
+spec:
+  type: ClusterIP
+  selector:
+    app: features
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: features
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: features
+  template:
+    metadata:
+      labels:
+        app: features
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4.2-alpine
+          env:
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: inference-db
+                  key: password
+          args: ["redis-server", "--requirepass", "$(REDISCLI_AUTH)", "--save", "", "--appendonly", "no"]
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 96Mi
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - /bin/sh
+                  - -ec
+                  - |
+                    until redis-cli ping | grep -q PONG; do sleep 1; done
+                    redis-cli HSET iris:demo length 1.4 width 0.2

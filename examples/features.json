@@ -1,0 +1,7 @@
+{
+  "id": "with-features",
+  "parameters": {"feature_id": "demo"},
+  "inputs": [
+    {"name": "input", "datatype": "FP32", "shape": [1, 4], "data": [5.1, 3.5, 0, 0]}
+  ]
+}

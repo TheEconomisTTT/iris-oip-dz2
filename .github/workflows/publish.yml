@@ -1,0 +1,43 @@
+name: Publish HW2
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and publish both versions
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for version in 1.0.0 2.0.0; do
+            tag="$image:$version"
+            docker build --platform linux/amd64 --provenance=false \
+              --build-arg APP_VERSION="$version" \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              -t "$tag" .
+            docker push "$tag"
+            ref=$(docker image inspect "$tag" --format '{{index .RepoDigests 0}}')
+            pinned="$tag@${ref##*@}"
+            sed -i -E "s|^( *image: )[^ ]+:$version(@[^ ]+)?$|\\1$pinned|" \
+              k8s/03-job.yaml k8s/06-deployment.yaml check.yaml
+            echo "- \`$pinned\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Commit image references to the selected branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/03-job.yaml k8s/06-deployment.yaml check.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m "Pin published inference images for Kubernetes"
+            git push origin "HEAD:$GITHUB_REF"
+          fi
