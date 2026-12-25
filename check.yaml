@@ -1,34 +1,15 @@
 transport: http
 port: 8080
-model_name: iris
-metadata_path: /v2/models/iris
-inference_path: /v2/models/iris/infer
-request_file: examples/infer.json
-
-update:
-  enabled: true
-  container: inference
-  image: ghcr.io/theeconomisttt/iris-oip-dz2:2.0.0@sha256:9fcaa21815616ad7d0ad8229ffe413490b80b3f791aa7601f60bc84ce5c1cace
-  metadata_path: /v2
-  version_field: version
-  initial_version: "1.0.0"
-  updated_version: "2.0.0"
-
-hpa:
-  enabled: true
-  metric: cpu
-  min_replicas: 2
-  max_replicas: 3
-  target_utilization: 60
-
-database:
-  enabled: true
-  type: redis
-  host: features
-  port: 6379
-  secret: inference-db
-  password_key: password
-  request_file: examples/features.json
-  key: "iris:demo"
-  initial: {length: 1.4, width: 0.2}
-  updated: {length: 6.0, width: 2.5}
+request: examples/infer.json
+container: inference
+updateImage: ghcr.io/theeconomisttt/iris-oip-dz2:2.0.0@sha256:9fcaa21815616ad7d0ad8229ffe413490b80b3f791aa7601f60bc84ce5c1cace
+hpa: true
+db:
+  request: examples/features.json
+  deployment: features
+  container: redis
+  keys: [password]
+  mutate: ["redis-cli", "HSET", "iris:demo", "length", "6.0", "width", "2.5"]
+  output: output
+  before: [0.9916324615478516, 0.006144918035715818, 0.0022226027213037014]
+  after: [0.005594482179731131, 0.07253626734018326, 0.9218692779541016]
