@@ -8,7 +8,7 @@ request_file: examples/infer.json
 update:
   enabled: true
   container: inference
-  image: ghcr.io/theeconomisttt/iris-oip-dz2:2.0.0
+  image: ghcr.io/theeconomisttt/iris-oip-dz2:2.0.0@sha256:9fcaa21815616ad7d0ad8229ffe413490b80b3f791aa7601f60bc84ce5c1cace
   metadata_path: /v2
   version_field: version
   initial_version: "1.0.0"

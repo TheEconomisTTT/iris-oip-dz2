@@ -14,7 +14,7 @@ spec:
         fsGroup: 10001
       containers:
         - name: model-download
-          image: ghcr.io/theeconomisttt/iris-oip-dz2:1.0.0
+          image: ghcr.io/theeconomisttt/iris-oip-dz2:1.0.0@sha256:41631f94cc1fcd129c2881a85357df0ab6269e1c730fb62a45268dff6bad9eb3
           imagePullPolicy: IfNotPresent
           env:
             - name: MODEL_PATH
