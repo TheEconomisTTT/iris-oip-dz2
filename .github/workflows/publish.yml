@@ -28,7 +28,7 @@ jobs:
             docker push "$tag"
             ref=$(docker image inspect "$tag" --format '{{index .RepoDigests 0}}')
             pinned="$tag@${ref##*@}"
-            sed -i -E "s|^( *image: )[^ ]+:$version(@[^ ]+)?$|\\1$pinned|" \
+            sed -i -E "s|^( *(image|updateImage): )[^ ]+:$version(@[^ ]+)?$|\\1$pinned|" \
               k8s/03-job.yaml k8s/06-deployment.yaml check.yaml
             echo "- \`$pinned\`" >> "$GITHUB_STEP_SUMMARY"
           done
