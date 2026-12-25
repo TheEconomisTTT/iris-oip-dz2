@@ -18,4 +18,4 @@ spec:
           averageUtilization: 60
   behavior:
     scaleDown:
-      stabilizationWindowSeconds: 30
+      stabilizationWindowSeconds: 15
